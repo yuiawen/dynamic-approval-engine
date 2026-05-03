@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ============================================================ -->
+  <!-- CONFIG MODELS: Manager Full Access -->
+  <!-- ============================================================ -->
+
+  <record id="rule_approval_config_manager_all" model="ir.rule">
+    <field name="name">approval.config manager all</field>
+    <field name="model_id" ref="model_approval_config"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_manager'))]"/>
+    <field name="domain_force">[(1, "=", 1)]</field>
+  </record>
+
+  <record id="rule_approval_category_manager_all" model="ir.rule">
+    <field name="name">approval.category manager all</field>
+    <field name="model_id" ref="model_approval_category"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_manager'))]"/>
+    <field name="domain_force">[(1, "=", 1)]</field>
+  </record>
+
+  <record id="rule_approval_config_line_manager_all" model="ir.rule">
+    <field name="name">approval.config.line manager all</field>
+    <field name="model_id" ref="model_approval_config_line"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_manager'))]"/>
+    <field name="domain_force">[(1, "=", 1)]</field>
+  </record>
+
+  <!-- ============================================================ -->
+  <!-- APPROVAL.REQUEST: User Access Rules -->
+  <!-- ============================================================ -->
+  <record id="rule_approval_request_user_read" model="ir.rule">
+    <field name="name">approval.request user read own or waiting</field>
+    <field name="model_id" ref="model_approval_request"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_user'))]"/>
+    <field name="perm_read" eval="1"/>
+    <field name="perm_write" eval="0"/>
+    <field name="perm_create" eval="0"/>
+    <field name="perm_unlink" eval="0"/>
+    <field name="domain_force">
+      ['|', '|',
+       ('requester_id', '=', user.id),
+       ('waiting_approver_ids', 'in', user.id),
+       ('history_ids.user_id', '=', user.id)]
+    </field>
+  </record>
+
+  <!-- USER: Create request (actual restriction enforced in Python create() via context flag) -->
+  <record id="rule_approval_request_user_create" model="ir.rule">
+    <field name="name">approval.request user create</field>
+    <field name="model_id" ref="model_approval_request"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_user'))]"/>
+    <field name="perm_read" eval="0"/>
+    <field name="perm_write" eval="0"/>
+    <field name="perm_create" eval="1"/>
+    <field name="perm_unlink" eval="0"/>
+    <field name="domain_force">[(1, "=", 1)]</field>
+  </record>
+
+  <!-- USER: Write as current approver only (and enforce no self-approve unless allowed) -->
+  <record id="rule_approval_request_user_write_as_approver" model="ir.rule">
+    <field name="name">approval.request user write as current approver</field>
+    <field name="model_id" ref="model_approval_request"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_user'))]"/>
+    <field name="perm_read" eval="0"/>
+    <field name="perm_write" eval="1"/>
+    <field name="perm_create" eval="0"/>
+    <field name="perm_unlink" eval="0"/>
+    <field name="domain_force">
+      [
+        ('waiting_approver_ids', 'in', user.id),
+        '|',
+          ('requester_id', '!=', user.id),
+          ('approval_config_id.allow_self_approve', '=', True)
+      ]
+    </field>
+  </record>
+
+  <!-- USER: Requester can only write their own request while still PENDING
+       (intended for Cancel flow only; field-level restriction is enforced in Python write()). -->
+  <record id="rule_approval_request_user_write_own" model="ir.rule">
+    <field name="name">approval.request user write own (pending only)</field>
+    <field name="model_id" ref="model_approval_request"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_user'))]"/>
+    <field name="perm_read" eval="0"/>
+    <field name="perm_write" eval="1"/>
+    <field name="perm_create" eval="0"/>
+    <field name="perm_unlink" eval="0"/>
+    <field name="domain_force">[('requester_id', '=', user.id), ('state', '=', 'pending')]</field>
+  </record>
+
+  <!-- MANAGER: Full access -->
+  <record id="rule_approval_request_manager_all" model="ir.rule">
+    <field name="name">approval.request manager all</field>
+    <field name="model_id" ref="model_approval_request"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_manager'))]"/>
+    <field name="domain_force">[(1, "=", 1)]</field>
+  </record>
+
+  <!-- ============================================================ -->
+  <!-- APPROVAL.HISTORY: User Read + Create, but no Edit/Delete -->
+  <!-- ============================================================ -->
+
+  <record id="rule_approval_history_user_read" model="ir.rule">
+    <field name="name">approval.history user read via request</field>
+    <field name="model_id" ref="model_approval_history"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_user'))]"/>
+    <field name="perm_read" eval="1"/>
+    <field name="perm_write" eval="0"/>
+    <field name="perm_create" eval="0"/>
+    <field name="perm_unlink" eval="0"/>
+    <field name="domain_force">
+      ['|', '|',
+       ('request_id.requester_id', '=', user.id),
+       ('request_id.waiting_approver_ids', 'in', user.id),
+       ('user_id', '=', user.id)]
+    </field>
+  </record>
+
+  <!-- USER: allow create history (audit trail) -->
+  <record id="rule_approval_history_user_create" model="ir.rule">
+    <field name="name">approval.history user create</field>
+    <field name="model_id" ref="model_approval_history"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_user'))]"/>
+    <field name="perm_read" eval="0"/>
+    <field name="perm_write" eval="0"/>
+    <field name="perm_create" eval="1"/>
+    <field name="perm_unlink" eval="0"/>
+    <field name="domain_force">[(1, "=", 1)]</field>
+  </record>
+
+  <record id="rule_approval_history_manager_all" model="ir.rule">
+    <field name="name">approval.history manager all</field>
+    <field name="model_id" ref="model_approval_history"/>
+    <field name="groups" eval="[(4, ref('dynamic_approval_engine.group_approval_manager'))]"/>
+    <field name="domain_force">[(1, "=", 1)]</field>
+  </record>
+
+</odoo>

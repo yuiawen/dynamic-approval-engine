@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16
+    container_name: odoo_db
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=${POSTGRES_USER:-odoo}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-odoo}
+      - PGDATA=/var/postgresql/dataOdoo
+    volumes:
+      - odoo-db-data:/var/postgresql/dataOdoo
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - odoo-network
+
+  odoo:
+    image: odoo:18
+    container_name: odoo_web
+    depends_on:
+      - db
+    environment:
+      - HOST=db
+      - USER=${POSTGRES_USER:-odoo}
+      - PASSWORD=${POSTGRES_PASSWORD:-odoo}
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+      - ./config:/etc/odoo
+      - ..:/mnt/extra-addons
+    ports:
+      - "8069:8069"
+    restart: unless-stopped
+    command: -- --dev=all
+    networks:
+      - odoo-network
+
+networks:
+  odoo-network:
+    driver: bridge
+
+volumes:
+  odoo-db-data:
+    name: odoo-db-data
+  odoo-web-data:
+    name: odoo-web-data

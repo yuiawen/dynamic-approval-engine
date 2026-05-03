@@ -1,0 +1,19 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_approval_category_manager,approval.category manager,model_approval_category,dynamic_approval_engine.group_approval_manager,1,1,1,1
+access_approval_category_user,approval.category user,model_approval_category,dynamic_approval_engine.group_approval_user,1,0,0,0
+
+access_approval_config_manager,approval.config manager,model_approval_config,dynamic_approval_engine.group_approval_manager,1,1,1,1
+access_approval_config_user,approval.config user,model_approval_config,dynamic_approval_engine.group_approval_user,1,0,0,0
+
+access_approval_config_line_manager,approval.config.line manager,model_approval_config_line,dynamic_approval_engine.group_approval_manager,1,1,1,1
+access_approval_config_line_user,approval.config.line user,model_approval_config_line,dynamic_approval_engine.group_approval_user,1,0,0,0
+
+access_approval_request_manager,approval.request manager,model_approval_request,dynamic_approval_engine.group_approval_manager,1,1,1,1
+access_approval_request_user,approval.request user,model_approval_request,dynamic_approval_engine.group_approval_user,1,1,1,0
+
+access_approval_history_manager,approval.history manager,model_approval_history,dynamic_approval_engine.group_approval_manager,1,1,1,1
+access_approval_history_user,approval.history user,model_approval_history,dynamic_approval_engine.group_approval_user,1,0,1,0
+access_approval_rejection_wizard,approval.rejection.wizard user,model_approval_rejection_wizard,dynamic_approval_engine.group_approval_user,1,1,1,1
+
+
+

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ====================================== -->
+    <!-- MENU STRUCTURE                        -->
+    <!-- Purpose: Navigation hierarchy for     -->
+    <!-- the Dynamic Approval Engine           -->
+    <!-- ====================================== -->
+
+    <!-- Root Menu: Main entry point -->
+    <menuitem id="menu_approval_root"
+              name="Approvals"
+              sequence="50"
+              web_icon="dynamic_approval_engine,static/description/icon.png"
+              groups="dynamic_approval_engine.group_approval_user"/>
+
+    <!-- ====================================== -->
+    <!-- DASHBOARD & QUICK ACCESS              -->
+    <!-- ====================================== -->
+
+    <!-- Menu: My Pending Approvals (Most Important) -->
+    <menuitem id="menu_my_pending_approvals"
+              name="My Pending Approvals"
+              parent="menu_approval_root"
+              action="dynamic_approval_engine.approval_request_pending_action"
+              sequence="10"
+              groups="dynamic_approval_engine.group_approval_user"/>
+
+    <!-- Menu: All Requests -->
+    <menuitem id="menu_all_approval_requests"
+              name="All Requests"
+              parent="menu_approval_root"
+              action="dynamic_approval_engine.approval_request_action"
+              sequence="20"
+              groups="dynamic_approval_engine.group_approval_user"/>
+
+    <!-- ====================================== -->
+    <!-- CONFIGURATION SECTION                 -->
+    <!-- ====================================== -->
+
+    <!-- Submenu: Configuration (Manager/Admin Only) -->
+    <menuitem id="menu_approval_configuration"
+              name="Configuration"
+              parent="menu_approval_root"
+              sequence="50"
+              groups="dynamic_approval_engine.group_approval_manager"/>
+
+    <!-- Menu: Approval Categories -->
+    <menuitem id="menu_approval_categories"
+              name="Approval Categories"
+              parent="menu_approval_configuration"
+              action="dynamic_approval_engine.approval_category_action"
+              sequence="10"
+              groups="dynamic_approval_engine.group_approval_manager"/>
+
+    <!-- Menu: Approval Configurations -->
+    <menuitem id="menu_approval_configs"
+              name="Approval Configurations"
+              parent="menu_approval_configuration"
+              action="dynamic_approval_engine.approval_config_action"
+              sequence="20"
+              groups="dynamic_approval_engine.group_approval_manager"/>
+
+    <!-- ====================================== -->
+    <!-- REPORTS & AUDIT                       -->
+    <!-- ====================================== -->
+
+    <!-- Submenu: Reports -->
+    <menuitem id="menu_approval_reports"
+              name="Reports"
+              parent="menu_approval_root"
+              sequence="60"
+              groups="dynamic_approval_engine.group_approval_manager"/>
+
+    <!-- Menu: Approval History (Audit Trail) -->
+    <menuitem id="menu_approval_history"
+              name="Approval History"
+              parent="menu_approval_reports"
+              action="dynamic_approval_engine.approval_history_action"
+              sequence="10"
+              groups="dynamic_approval_engine.group_approval_manager"/>
+
+    <!-- ====================================== -->
+    <!-- TECHNICAL / ADMIN MENUS               -->
+    <!-- ====================================== -->
+
+    <!-- Note: Technical menus can be added here for debugging/admin purposes -->
+    <!-- They should be restricted to base.group_no_one or similar -->
+
+</odoo>

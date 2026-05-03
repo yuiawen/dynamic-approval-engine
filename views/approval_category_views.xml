@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ====================================== -->
+    <!-- APPROVAL CATEGORY VIEWS               -->
+    <!-- Purpose: Master data for grouping     -->
+    <!-- approval configs by model             -->
+    <!-- ====================================== -->
+
+    <!-- Tree View: Simple list of categories -->
+    <record id="approval_category_view_tree" model="ir.ui.view">
+        <field name="name">approval.category.tree</field>
+        <field name="model">approval.category</field>
+        <field name="arch" type="xml">
+            <list string="Approval Categories">
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View: Category configuration -->
+    <record id="approval_category_view_form" model="ir.ui.view">
+        <field name="name">approval.category.form</field>
+        <field name="model">approval.category</field>
+        <field name="arch" type="xml">
+            <form string="Approval Category">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" 
+                            invisible="('active', '=', True)"/>
+                    
+                    <group>
+                        <group>
+                            <field name="name" placeholder="e.g., Purchase Orders Approval"/>
+                            <field name="model_id" 
+                                   options="{'no_create': True}"
+                                   domain="[('transient', '=', False)]"/>
+                        </group>
+                        <group>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Description">
+                            <group>
+                                <p class="text-muted">
+                                    This category groups approval configurations for the selected model.
+                                    Each model can only have one category.
+                                </p>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View: Filters and grouping -->
+    <record id="approval_category_view_search" model="ir.ui.view">
+        <field name="name">approval.category.search</field>
+        <field name="model">approval.category</field>
+        <field name="arch" type="xml">
+            <search string="Search Categories">
+                <field name="name" string="Category"/>
+                <field name="model_id" string="Model"/>
+                
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Model" name="group_by_model" context="{'group_by': 'model_id'}"/>
+                    <filter string="Status" name="group_by_active" context="{'group_by': 'active'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Window Action -->
+    <record id="approval_category_action" model="ir.actions.act_window">
+        <field name="name">Approval Categories</field>
+        <field name="res_model">approval.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Approval Category
+            </p>
+            <p>
+                Categories group approval configurations by model type.
+                Start by selecting which Odoo model needs approval workflow.
+            </p>
+        </field>
+    </record>
+
+</odoo>

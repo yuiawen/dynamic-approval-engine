@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ====================================== -->
+    <!-- APPROVAL CONFIG VIEWS                 -->
+    <!-- Purpose: Core configuration UI where  -->
+    <!-- approval rules and steps are defined  -->
+    <!-- ====================================== -->
+
+    <!-- Tree View: List of configurations -->
+    <record id="approval_config_view_tree" model="ir.ui.view">
+        <field name="name">approval.config.tree</field>
+        <field name="model">approval.config</field>
+        <field name="arch" type="xml">
+            <list string="Approval Configurations">
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="model_id"/>
+                <field name="approval_line_ids" widget="badge" string="Steps"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View: Main configuration interface -->
+    <record id="approval_config_view_form" model="ir.ui.view">
+        <field name="name">approval.config.form</field>
+        <field name="model">approval.config</field>
+        <field name="arch" type="xml">
+            <form string="Approval Configuration">
+                <sheet>
+                    <widget name="web_ribbon"
+                            title="Archived"
+                            bg_color="bg-danger"
+                            invisible="('active', '=', True)"/>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g., PO Above 100M Approval"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="category_id" options="{'no_create': True}"/>
+                            <field name="model_id" readonly="1" force_save="1"/>
+                        </group>
+                        <group>
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="allow_self_approve" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- TAB 1: Rules & Conditions -->
+                        <page string="Rules &amp; Conditions" name="conditions">
+                            <group>
+                                <group>
+                                    <field name="domain_condition"
+                                           options="{'model': 'model_id', 'in_dialog': True}"
+                                           placeholder="e.g., [('amount_total', '&gt;', 100000000)]"/>
+                                    <p class="text-muted" colspan="2">
+                                        <i class="fa fa-info-circle" title="Info"></i>
+                                        Define when this configuration applies using Odoo domain syntax.
+                                        Leave empty to match all records.
+                                    </p>
+                                </group>
+                                <group>
+                                    <field name="final_method_to_call"
+                                           placeholder="e.g., button_confirm"
+                                           help="Technical method name to execute when all approvals are granted"/>
+                                </group>
+                            </group>
+
+                            <group string="Examples" class="text-muted">
+                                <p>
+                                    • For Purchase Orders above 100M: <code>[('amount_total', '&gt;', 100000000)]</code><br/>
+                                    • For specific department: <code>[('department_id.name', '=', 'Sales')]</code><br/>
+                                    • Multiple conditions: <code>[('amount_total', '&gt;', 50000), ('state', '=', 'draft')]</code>
+                                </p>
+                            </group>
+                        </page>
+
+                        <!-- TAB 2: Approval Steps -->
+                        <page string="Approval Steps" name="approval_steps">
+                            <!-- IMPORTANT: role must exist to silence warning -->
+                            <p class="alert alert-info" role="status">
+                                <i class="fa fa-lightbulb-o" title="Tip"></i>
+                                <strong>Define the approval chain:</strong>
+                                Steps are executed sequentially. Use drag-and-drop to reorder.
+                            </p>
+
+                            <field name="approval_line_ids" widget="one2many" context="{'default_config_id': id}">
+                                <list string="Approval Steps" editable="bottom" multi_edit="1">
+                                    <field name="sequence" widget="handle"/>
+
+                                    <field name="approver_type"/>
+
+                                    <field name="user_id"
+                                           invisible="approver_type != 'specific_user'"
+                                           required="approver_type == 'specific_user'"
+                                           options="{'no_create': True}"/>
+
+                                    <field name="hierarchy_level"
+                                           invisible="approver_type != 'hierarchy'"
+                                           required="approver_type == 'hierarchy'"
+                                           placeholder="1"/>
+
+                                    <field name="job_id"
+                                           invisible="approver_type != 'job_position'"
+                                           required="approver_type == 'job_position'"
+                                           options="{'no_create': True}"/>
+
+                                    <field name="min_amount" widget="monetary" optional="show"/>
+
+                                    <field name="config_id" column_invisible="True"/>
+                                </list>
+
+                                <form string="Approval Step Detail">
+                                    <group>
+                                        <group>
+                                            <field name="sequence"/>
+                                            <field name="approver_type"/>
+                                        </group>
+                                        <group>
+                                            <field name="min_amount"/>
+                                        </group>
+                                    </group>
+
+                                    <group string="Approver Resolution" invisible="not approver_type">
+                                        <group invisible="approver_type != 'specific_user'">
+                                            <field name="user_id" required="approver_type == 'specific_user'"/>
+                                        </group>
+
+                                        <group invisible="approver_type != 'hierarchy'">
+                                            <field name="hierarchy_level" required="approver_type == 'hierarchy'"/>
+                                        </group>
+
+                                        <group invisible="approver_type != 'job_position'">
+                                            <field name="job_id" required="approver_type == 'job_position'"/>
+                                        </group>
+                                    </group>
+                                </form>
+                            </field>
+
+                            <group string="Tips" class="text-muted mt-3">
+                                <p>
+                                    • <strong>Hierarchy</strong>: Best for standard org chart approvals<br/>
+                                    • <strong>Job Position</strong>: Use for functional roles (CFO, Legal Head, etc.)<br/>
+                                    • <strong>Specific User</strong>: Only for exceptional cases<br/>
+                                    • <strong>Min Amount</strong>: Create conditional steps (e.g., CEO approval only for amounts &gt; 1B)
+                                </p>
+                            </group>
+                        </page>
+
+                        <!-- TAB 3: Technical Info -->
+                        <page string="Technical Info" name="technical" groups="base.group_no_one">
+                            <group>
+                                <field name="id"/>
+                                <field name="create_date"/>
+                                <field name="write_date"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="approval_config_view_search" model="ir.ui.view">
+        <field name="name">approval.config.search</field>
+        <field name="model">approval.config</field>
+        <field name="arch" type="xml">
+            <search string="Search Configurations">
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="model_id"/>
+
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Category" name="group_by_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Model" name="group_by_model" context="{'group_by': 'model_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Kanban View: Visual card interface -->
+    <record id="approval_config_view_kanban" model="ir.ui.view">
+        <field name="name">approval.config.kanban</field>
+        <field name="model">approval.config</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="model_id"/>
+                <field name="active"/>
+                <field name="approval_line_ids"/>
+
+                <templates>
+                    <!-- IMPORTANT: use 'card' (not kanban-box) -->
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </strong>
+                                </div>
+                                <div class="o_kanban_record_top_right">
+                                    <span t-if="!record.active.raw_value"
+                                          class="badge badge-pill badge-secondary">Archived</span>
+                                    <span t-else=""
+                                          class="badge badge-pill badge-success">Active</span>
+                                </div>
+                            </div>
+
+                            <div class="o_kanban_record_body">
+                                <div class="text-muted">
+                                    <i class="fa fa-cube" title="Model"></i>
+                                    <field name="model_id"/>
+                                </div>
+                                <div class="text-muted">
+                                    <i class="fa fa-folder-o" title="Category"></i>
+                                    <field name="category_id"/>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="badge badge-info">
+                                        <i class="fa fa-list-ol" title="Steps"></i>
+                                        <t t-esc="record.approval_line_ids.raw_value.length"/> Steps
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Window Action -->
+    <record id="approval_config_action" model="ir.actions.act_window">
+        <field name="name">Approval Configurations</field>
+        <field name="res_model">approval.config</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Approval Configuration
+            </p>
+            <p>
+                Define approval rules and steps here. The system will automatically
+                route documents through the configured approval chain based on your conditions.
+            </p>
+        </field>
+    </record>
+
+</odoo>
