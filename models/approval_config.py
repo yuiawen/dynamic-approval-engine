@@ -11,6 +11,8 @@ class ApprovalConfig(models.Model):
     name = fields.Char(required=True)
     category_id = fields.Many2one("approval.category", required=True, ondelete="restrict")
     model_id = fields.Many2one(related="category_id.model_id", store=True, readonly=True)
+    # technical name of the model (e.g. "hr.leave"), needed by the visual domain editor in the form
+    model_name = fields.Char(related="model_id.model", string="Model Name", readonly=True)
 
     active = fields.Boolean(default=True)
     domain_condition = fields.Char(default="[]")

@@ -55,13 +55,16 @@
                         <page string="Rules &amp; Conditions" name="conditions">
                             <group>
                                 <group>
+                                    <field name="model_name" invisible="1"/>
                                     <field name="domain_condition"
-                                           options="{'model': 'model_id', 'in_dialog': True}"
-                                           placeholder="e.g., [('amount_total', '&gt;', 100000000)]"/>
+                                           string="Applies when"
+                                           widget="domain"
+                                           options="{'model': 'model_name'}"/>
                                     <p class="text-muted" colspan="2">
                                         <i class="fa fa-info-circle" title="Info"></i>
-                                        Define when this configuration applies using Odoo domain syntax.
-                                        Leave empty to match all records.
+                                        Choose a field, a condition and a value, for example
+                                        "Duration (days) is greater than 10".
+                                        Leave it empty to apply this configuration to every record.
                                     </p>
                                 </group>
                                 <group>
@@ -71,7 +74,7 @@
                                 </group>
                             </group>
 
-                            <group string="Examples" class="text-muted">
+                            <group string="Examples (developer mode)" class="text-muted" groups="base.group_no_one">
                                 <p>
                                     • For Purchase Orders above 100M: <code>[('amount_total', '&gt;', 100000000)]</code><br/>
                                     • For specific department: <code>[('department_id.name', '=', 'Sales')]</code><br/>
